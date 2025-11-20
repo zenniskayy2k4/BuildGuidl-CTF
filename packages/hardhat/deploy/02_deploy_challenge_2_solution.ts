@@ -1,5 +1,6 @@
 import { HardhatRuntimeEnvironment } from "hardhat/types";
 import { DeployFunction } from "hardhat-deploy/types";
+import { Contract } from "ethers";
 
 /**
  * Deploys a challenge solution contract
@@ -7,20 +8,28 @@ import { DeployFunction } from "hardhat-deploy/types";
  * @param hre HardhatRuntimeEnvironment object.
  */
 const deployChallengeSolution: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
-  // This is the deployer account:
-  // - localhost: hardhat account 0
-  // - live network: encrypted PK in .env file (use `yarn generate` to generate one or `yarn account:import` to import your own PK)
-  //
-  //   const { deployer } = await hre.getNamedAccounts();
-  //   const { deploy } = hre.deployments;
-  //
-  //   await deploy("Challenge2Solution", {
-  //     from: deployer,
-  //     log: true,
-  //     autoMine: true,
-  //   });
-  //
-  //   console.log("🚩 Challenge Solution contract deployed");
+  const { deployer } = await hre.getNamedAccounts();
+  const { deploy } = hre.deployments;
+
+  console.log("🏁 Solving Challenge 2...");
+
+  await deploy("Challenge2Solution", {
+    from: deployer,
+    log: true,
+    autoMine: true,
+  });
+
+  const challenge2 = await hre.deployments.get("Challenge2");
+  const solutionContract: Contract = await hre.ethers.getContract("Challenge2Solution", deployer);
+
+  console.log("Calling indirectCall() to solve the challenge...");
+  try {
+    const tx = await solutionContract.indirectCall(challenge2.address);
+    await tx.wait();
+    console.log("🎉 Challenge 2 solved successfully!");
+  } catch (e) {
+    console.error("🚨 Attack failed for Challenge 2:", e);
+  }
 };
 
 export default deployChallengeSolution;

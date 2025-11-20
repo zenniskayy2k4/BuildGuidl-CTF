@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { hardhat } from "viem/chains";
 import { CurrencyDollarIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
@@ -16,6 +16,11 @@ export const Footer = () => {
   const nativeCurrencyPrice = useGlobalState(state => state.nativeCurrency.price);
   const { targetNetwork } = useTargetNetwork();
   const isLocalNetwork = targetNetwork.id === hardhat.id;
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(typeof window !== "undefined");
+  }, []);
 
   return (
     <div className="min-h-0 py-5 px-1 mb-11 lg:mb-0">
@@ -30,7 +35,7 @@ export const Footer = () => {
                 </div>
               </div>
             )}
-            {isLocalNetwork && (
+            {isClient && isLocalNetwork && (
               <>
                 <Faucet />
                 <Link href="/blockexplorer" passHref className="btn btn-primary btn-sm font-normal gap-1">
@@ -45,34 +50,46 @@ export const Footer = () => {
       </div>
       <div className="w-full">
         <ul className="menu menu-horizontal w-full">
-          <div className="flex justify-center items-center gap-2 text-sm w-full">
-            <div className="text-center">
-              <a href="https://github.com/scaffold-eth/se-2" target="_blank" rel="noreferrer" className="link">
-                Fork me
-              </a>
+          <li className="w-full">
+            <div className="flex justify-center items-center gap-2 text-sm w-full">
+              <div className="text-center">
+                <a
+                  href="https://github.com/scaffold-eth/se-2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link"
+                >
+                  Fork me
+                </a>
+              </div>
+              <span>·</span>
+              <div className="flex justify-center items-center gap-2">
+                <p className="m-0 text-center">
+                  Built with <HeartIcon className="inline-block h-4 w-4" /> at
+                </p>
+                <a
+                  className="flex justify-center items-center gap-1"
+                  href="https://buidlguidl.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BuidlGuidlLogo className="w-3 h-5 pb-1" />
+                  <span className="link">BuidlGuidl</span>
+                </a>
+              </div>
+              <span>·</span>
+              <div className="text-center">
+                <a
+                  href="https://t.me/joinchat/KByvmRe5wkR-8F_zz6AjpA"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link"
+                >
+                  Support
+                </a>
+              </div>
             </div>
-            <span>·</span>
-            <div className="flex justify-center items-center gap-2">
-              <p className="m-0 text-center">
-                Built with <HeartIcon className="inline-block h-4 w-4" /> at
-              </p>
-              <a
-                className="flex justify-center items-center gap-1"
-                href="https://buidlguidl.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <BuidlGuidlLogo className="w-3 h-5 pb-1" />
-                <span className="link">BuidlGuidl</span>
-              </a>
-            </div>
-            <span>·</span>
-            <div className="text-center">
-              <a href="https://t.me/joinchat/KByvmRe5wkR-8F_zz6AjpA" target="_blank" rel="noreferrer" className="link">
-                Support
-              </a>
-            </div>
-          </div>
+          </li>
         </ul>
       </div>
     </div>
